@@ -78,20 +78,24 @@ draft（还没门禁绿）
   → open（正文五段齐全）
   → needs-review（派发脚本派出，挂标签）
   → approved（三段结论 APPROVE）
+  → conflict-check（查与最新主干有无冲突，门禁在最新基线重跑）
   → queued（进入合并队，等最新基线门禁绿）
   → merged（squash 进主干）
+  → cleaned（删本地/远程分支与 worktree）
   → closed（回签完成，issue 关闭）
 
-免审分支：needs-review 可经「正文首行声明 + 门禁绿」直达 queued，不必 approved
-  → queued（PR 正文首行写明「纯文档」或「纯重构」并贴门禁绿输出）
+免审分支：needs-review 可经「正文首行声明 + 门禁绿」直达 conflict-check，不必 approved
+  → conflict-check（PR 正文首行写明「纯文档」或「纯重构」并贴门禁绿输出）
+  → queued（无冲突且最新基线门禁绿）
   → merged（squash 进主干）
+  → cleaned（删本地/远程分支与 worktree）
   → closed（回签完成，issue 关闭）
 
-任一状态 → changes-requested（评审打回，追加提交后回 open）
+任一状态 → changes-requested（评审打回，追加提交后回 open；不 force push）
 任一状态 → abandoned（关掉 PR，删分支；单子回 needs-fix）
 ```
 
-状态由**事实**决定，不由人声明：正文齐全才算 `open`，门禁绿才算可评审；一般要有 `APPROVE` 才进队列，走免审通道的 PR 以「正文首行声明 + 门禁绿输出」替代 `APPROVE`，可直接进 `queued`。聊天里说「差不多了」不进任何状态。
+状态由**事实**决定，不由人声明：正文齐全才算 `open`，门禁绿才算可评审；一般要有 `APPROVE` 才进 `conflict-check`，走免审通道的 PR 以「正文首行声明 + 门禁绿输出」替代 `APPROVE`；`conflict-check` 通过（无冲突且最新基线门禁全绿）才进 `queued`。聊天里说「差不多了」不进任何状态。
 
 ---
 

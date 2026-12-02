@@ -14,18 +14,20 @@
 
 本技能默认代用户执行 PR 通道内的开 PR、合并、推送功能分支，无需逐轮再向用户请示授权；口径事实源是 `issue-pr-loop/SKILL.md` 的「动作授权前提」段与 §14 第 1 条。禁止直推主干、绕过 PR、force push 主干不变，三层落地状态仍以本表为准。
 
-## 八阶段
+## 全流程（十阶段）
 
 | 阶段 | 指针 |
 | --- | --- |
-| 开单 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 八阶段表 |
-| plan 追评 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 八阶段表 |
-| 分支 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 八阶段表 |
-| 开 PR | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 八阶段表 |
-| 门禁 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 八阶段表 |
-| 评审 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 八阶段表 |
-| 合并 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 八阶段表 |
-| 回签关单 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 八阶段表 |
+| 开单 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
+| worktree / 分支（先开） | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
+| plan 追评（在 worktree 上做） | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
+| 改代码 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
+| 测试 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
+| 开 PR | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
+| 门禁 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
+| 评审（必要时 request change） | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
+| 查冲突 → squash 合并 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
+| 清理 branch/worktree → 回签关单 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
 
 拆分与分层：开单拆分信号见 `ISSUE_GUIDE.md`；依赖分层见 `issue-pr-loop/references/flow.md` 的「分层规则」一节；同文件永不同层。
 
@@ -47,7 +49,7 @@
 
 ## 接手六步
 
-读总纲（只看红线和八阶段）→ 找一张已关闭的 issue 看四要素 → 看它的 plan 评论 → 打开对应 PR 看评审结论 → 自己开一张只有现象与复现的单 → 用派发脚本派一轮评审。
+读总纲（只看红线和全流程）→ 找一张已关闭的 issue 看四要素 → 看它的 plan 评论（先开 worktree 再追评的）→ 打开对应 PR 看评审结论 → 自己开一张只有现象与复现的单 → 用派发脚本派一轮评审。
 
 ## 四个数字
 

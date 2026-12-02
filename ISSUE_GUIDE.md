@@ -20,4 +20,4 @@
 
 ## 标签
 
-常见标签与含义见 `issue-pr-loop/SKILL.md` §12；开单后由执行线在 plan 评论里追评，评审线另起新上下文。
+常见标签与含义见 `issue-pr-loop/SKILL.md` §12；先开好 worktree / 分支，再由执行线在 worktree 上做 plan 并追评到 issue 后面，评审线另起新上下文。
