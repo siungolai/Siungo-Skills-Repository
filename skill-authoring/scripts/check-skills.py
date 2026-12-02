@@ -28,6 +28,8 @@
 """
 
 import argparse
+import json
+import os
 import re
 import subprocess
 import sys
@@ -38,6 +40,52 @@ OPTIONAL_KEYS = {"license", "platforms", "metadata"}
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CN_NUM_HEADING = re.compile(r"^#{2,3}\s*[一二三四五六七八九十]+[、.]")
 SKILL_HOME = Path.home() / ".dsh" / "skills"
+
+
+def discover_skill_roots():
+    """收集本机可能承载技能的根目录（只读，不写文件）。
+
+    候选来源：
+      1. ~/.dsh/skills/（filesystem root，历史文档里的默认位置）
+      2. DSH_SKILLS_PATHS 环境变量（冒号分隔，显式注入）
+      3. ~/.dsh/profiles/*/package.json 里 link: 指向的本地 bundle 的 skills/ 子目录
+         —— 本机 dsh-tui 的 skill-filesystem 已 disabled，技能由 @local bundle 提供，
+            只查 ~/.dsh/skills/ 会把上游真实技能误判为不存在（M7 误报）。
+    """
+    roots = [SKILL_HOME]
+    extra = os.environ.get("DSH_SKILLS_PATHS", "")
+    for part in extra.split(os.pathsep):
+        if part:
+            roots.append(Path(part).expanduser())
+
+    profiles = Path.home() / ".dsh" / "profiles"
+    for pkg in profiles.glob("*/package.json"):
+        try:
+            data = json.loads(pkg.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        deps = data.get("dependencies", {})
+        if not isinstance(deps, dict):
+            continue
+        for spec in deps.values():
+            if not isinstance(spec, str) or not spec.startswith("link:"):
+                continue
+            bundle = Path(spec[len("link:"):]).expanduser()
+            for candidate in (bundle / "skills", bundle):
+                if candidate.is_dir():
+                    roots.append(candidate)
+                    break
+    # 去重并保持顺序
+    seen, unique = set(), []
+    for root in roots:
+        key = str(root.resolve())
+        if key not in seen:
+            seen.add(key)
+            unique.append(root)
+    return unique
+
+
+SKILL_ROOTS = discover_skill_roots()
 
 results = []  # (skill_or_scope, ok: bool, code: str, message: str)
 
@@ -268,7 +316,8 @@ def check_skill(repo, skill_dir):
     skill_refs |= {t for t in re.findall(r"(?:见|交给|调用|复用)\s*`([a-z0-9][a-z0-9-]*)`", body) if "/" not in t and "." not in t}
     missing_skills = [
         s for s in sorted(skill_refs)
-        if not (repo / s / "SKILL.md").exists() and not (SKILL_HOME / s / "SKILL.md").exists()
+        if not (repo / s / "SKILL.md").exists()
+        and not any((root / s / "SKILL.md").exists() for root in SKILL_ROOTS)
     ]
     if missing_skills:
         record(name, False, "M7", "引用的技能不存在：" + "、".join(missing_skills))
