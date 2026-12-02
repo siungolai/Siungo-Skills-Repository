@@ -4,6 +4,7 @@
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| 1.1.6 | 2026-12-02 | 修 `check-skills.py` M7 误报：技能存在性不再只查 `~/.dsh/skills/`，改为同时扫描 `DSH_SKILLS_PATHS` 与 profile `link:` 指向的本地 bundle `skills/`，使 dsh-tui（skill-filesystem 已 disabled）下由 bundle 提供的上游技能（如 `code-review`）不再被误判为不存在；`skills-structure` 门禁恢复全绿。 |
 | 1.1.5 | 2026-11-19 | 去冗余：standard.md「check-skills.py 第 4、5、6 项」失效引用改为「运行无 FAIL」；checklist 删能力边界第三次复述；SKILL.md 职责清单压成指针。 |
 
 | 1.1.4 | 2026-11-19 | `check-skills.py` 的 README 目录结构块校验在缺节时改为记 D5 FAIL，不再因 `split("```")[1]` 抛 IndexError 把门禁打崩。 |
