@@ -28,7 +28,7 @@
 ```
 Siungo-Skills-Repository/
 ├── LICENSE
-├── CONTRIBUTING.md                # 总纲：三条硬律、八阶段、三层机制落地状态
+├── CONTRIBUTING.md                # 总纲：三条硬律、全流程（十阶段）、三层机制落地状态
 ├── ISSUE_GUIDE.md                 # 开单四要素与拆分
 ├── PR_GUIDE.md                    # 正文五段、合并七项、门禁时点
 ├── REVIEW_DISPATCH.md             # 派发物料五项与结论三段
@@ -87,7 +87,7 @@ Siungo-Skills-Repository/
 │       ├── diagnostic-tools.md        # 诊断工具台：七个工具用法、诊断阶梯六层、日志判读约定
 │       └── version.md                 # 修订记录（版本历史，按时间倒序）
 ├── issue-pr-loop/                     # 改动入口层：改动怎么进主干、并行怎么跑、合并怎么排队
-│   ├── SKILL.md                      # 技能主文件：三条硬律、八阶段流程、合并七项检查、三层机制、安全边界
+│   ├── SKILL.md                      # 技能主文件：三条硬律、全流程（十阶段）、合并七项检查、三层机制、安全边界
 │   ├── CONTEXT.md                    # 领域词汇表（PR/主干/直推/回滚单位/合并条件/对账/回签/接手六步…）
 │   ├── references/
 │   │   ├── pr-contract.md            # PR 契约：标题规范、正文五段模板、生命周期、squash 回滚、通道堵点、分支保护、拦推钩子、对账
