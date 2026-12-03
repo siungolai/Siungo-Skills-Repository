@@ -81,14 +81,14 @@ draft（还没门禁绿）
   → conflict-check（查与最新主干有无冲突，门禁在最新基线重跑）
   → queued（进入合并队，等最新基线门禁绿）
   → merged（squash 进主干）
-  → cleaned（删本地/远程分支与 worktree）
+  → cleaned（删本地/远程分支、worktree 与本项目 tmp 残留）
   → closed（回签完成，issue 关闭）
 
 免审分支：needs-review 可经「正文首行声明 + 门禁绿」直达 conflict-check，不必 approved
   → conflict-check（PR 正文首行写明「纯文档」或「纯重构」并贴门禁绿输出）
   → queued（无冲突且最新基线门禁绿）
   → merged（squash 进主干）
-  → cleaned（删本地/远程分支与 worktree）
+  → cleaned（删本地/远程分支、worktree 与本项目 tmp 残留）
   → closed（回签完成，issue 关闭）
 
 任一状态 → changes-requested（评审打回，追加提交后回 open；不 force push）
