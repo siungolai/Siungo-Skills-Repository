@@ -1,23 +1,26 @@
 ---
 name: issue-pr-loop
-description: 所有改动只走 PR 的并行开发流水线（开单 → 开 worktree/分支 → 做 plan 并追评 issue → 改代码 → 测试 → 开 PR → 门禁 → 新上下文评审（必要时 request change）→ 查冲突 → squash 合并 → 清理 branch/worktree 与 tmp 盘本项目残留 → 回签关单）：要把一批缺陷或需求拆成可并行的单子、要派多个会话同时改、要给仓库立「禁止直推主干、任何改动必须经 PR」的规矩、或要让接手者只看几个文件就能接上班时使用。
+description: 仅在用户显式输入 `/issue-pr-loop` 时加载：所有改动只走 PR 的并行开发流水线（开单 → 开 worktree/分支 → 做 plan 并追评 issue → 改代码 → 测试 → 开 PR → 门禁 → 新上下文评审（必要时 request change）→ 查冲突 → squash 合并 → 清理 branch/worktree 与 tmp 盘本项目残留 → 回签关单）。本技能不进入模型技能目录，模型不应因「拆单 / 并行开发 / 评审 / PR」等意图自行加载或套用。
 agent_created: true
-version: 2.6.0
+version: 3.0.0
 last_updated: 2026-12-03
 author: siungolai
+disable-model-invocation: true
 ---
 
 # issue-pr-loop：改动只有一个入口，就是 PR
 
-> ⚠️ **触发加载检查**：收到任何「把这几件事拆成 issue / 开单派活 / 并行开发 / 立一套 PR 与评审规矩 / 谁来做回签」类意图时，**先确认本技能已加载**——若本技能不在当前会话的可用技能列表里（技能快照可能早于本技能安装或更新），先用当前环境的技能加载机制加载它，然后按其流程执行。切忌在未加载技能的情况下直接开单、直推主干或合并 PR。
+> ⚠️ **显式调用契约**：本技能带 `disable-model-invocation: true`，不进入模型技能目录，`skill` 工具也加载不到；唯一入口是用户在消息里写 `/issue-pr-loop`（或明确点名「用 issue-pr-loop 技能」）。不要因为看到「拆单 / 并行开发 / 评审 / 合并」等意图就自行套用本流程；若你是在没有该入口的情况下读到本段，先停下向用户确认，不要直接开单、直推主干或合并 PR。
 
-定位：本技能管**改动的入口、队列与证据**——单子怎么切、活怎么分层派、改动怎么进 PR、门禁在哪跑、评审交给谁、合并怎么排队、状态怎么用标签表达。它不教怎么写技能（`skill-authoring`）、不教怎么改领域模型（上游技能 `domain-modeling`）、也不替用户做技术决策（那是 `grilling`）。核心是一条硬律：**主干只接受 PR，PR 只接受证据**。并行能持续则靠另外三件事——单子能独立、依赖先摸清、合并只排队。PR 契约细则见 [`references/pr-contract.md`](references/pr-contract.md)，流程细则见 [`references/flow.md`](references/flow.md)，台账与门禁守卫见 [`references/ledger-and-gates.md`](references/ledger-and-gates.md)，实测基线与反例见 [`references/case-book.md`](references/case-book.md)，版本历史见 [`references/version.md`](references/version.md)。跨技能读盘回退：优先 `~/.dsh/skills/<name>/SKILL.md`，不存在时读仓库内的 `<name>/SKILL.md`；两者都没有则报告并转人工确认。
+定位：本技能管**改动的入口、队列与证据**——单子怎么切、活怎么分层派、改动怎么进 PR、门禁在哪跑、评审交给谁、合并怎么排队、状态怎么用标签表达。它不教怎么写技能（`skill-authoring`）、不教怎么改领域模型（上游技能 `domain-modeling`）、也不替用户做技术决策（那是 `grilling`）。核心是一条硬律：**主干只接受 PR，PR 只接受证据**。并行能持续则靠另外三件事——单子能独立、依赖先摸清、合并只排队。PR 契约细则见 [`references/pr-contract.md`](references/pr-contract.md)，流程细则见 [`references/flow.md`](references/flow.md)，台账与门禁守卫见 [`references/ledger-and-gates.md`](references/ledger-and-gates.md)，实测基线与反例见 [`references/case-book.md`](references/case-book.md)，版本历史见 [`references/version.md`](references/version.md)。本技能**只在显式调用后加载**：`/issue-pr-loop` 是唯一入口，模型不应按意图自行套用。跨技能读盘回退：优先 `~/.dsh/skills/<name>/SKILL.md`，不存在时读仓库内的 `<name>/SKILL.md`；两者都没有则报告并转人工确认。
 
 **来源**：提炼自一份公开的并行协作实录（wiredraw 5 天 502 次提交、153 个 PR 中 151 个已合并）——数字与形态见 `references/case-book.md`。那份实录的 PR 是流程里的必经一环，不是「改完顺手提一下」的锦上添花；本技能把它固化成本仓库的硬约束。
 
-**动作授权前提（v2.6.0）**：本技能默认代用户执行 PR 通道内的开 PR、合并、推送功能分支，无需逐轮再向用户请示授权；技术决策仍不替用户做，三条硬律与禁止直推主干、绕过 PR、force push 主干的护栏不变。
+**动作授权前提（v3.0.0）**：本技能默认代用户执行 PR 通道内的开 PR、合并、推送功能分支，无需逐轮再向用户请示授权；技术决策仍不替用户做，三条硬律与禁止直推主干、绕过 PR、force push 主干的护栏不变。
 
 ## 1. 何时使用
+
+**调用入口只有一个**：用户显式写 `/issue-pr-loop` 或明确点名本技能。下表是进入之后的路由；模型不得按意图自行进入。
 
 | 情形 | 动作 |
 |---|---|

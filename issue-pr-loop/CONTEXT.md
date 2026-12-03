@@ -4,6 +4,10 @@
 
 ## Language
 
+**显式调用（explicit invocation）**：
+本技能的唯一切入方式：用户在消息里写 `/issue-pr-loop`。技能声明 `disable-model-invocation: true`，不进入模型技能目录，`skill` 工具也加载不到；模型不能因为出现某类意图就自行套用本流程。
+_Avoid_：自动触发、意图识别、按场景加载
+
 **PR（pull request）**：
 唯一能把改动送进主干的通道。它同时承载五样东西：改动内容、门禁原始输出、评审结论、回签计划、单号。PR 不是「改完顺手提一下」的附属品，它是交付单元本身。
 _Avoid_：提交、补丁、diff、请求合并
