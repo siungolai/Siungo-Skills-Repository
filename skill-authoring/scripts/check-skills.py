@@ -6,9 +6,9 @@
 
 检查项（括号内为条文编号，定义见 skill-authoring/references/standard.md）：
     M1  目录名 = frontmatter name，且只用小写英文与连字符
-    M2  骨架构件齐全（触发加载检查块 / 定位段 / 完成后报告章）
+    M2  骨架构件齐全（触发加载检查块或显式调用契约块 / 定位段 / 完成后报告章）
     M3  frontmatter 六键齐全、顺序正确、无未列举键；last_updated 非空且为 YYYY-MM-DD
-    P1  frontmatter 不含 disable-model-invocation
+    P1  disable-model-invocation 仅允许 true（显式调用技能），false 等 no-op 值 FAIL
     M5  references/version.md 存在；version 与其表首行一致；last_updated 同日期
     M6  章节编号全阿拉伯且连续；§ 引用可唯一解析；无 §N 式中文数字引用
     M7  正文引用的具体文件路径存在（目录式/省略式引用不检查）；「见 `X` 技能」的 X 存在
@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 FRONTMATTER_KEYS = ["name", "description", "agent_created", "version", "last_updated", "author"]
-OPTIONAL_KEYS = {"license", "platforms", "metadata"}
+OPTIONAL_KEYS = {"license", "platforms", "metadata", "disable-model-invocation"}
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CN_NUM_HEADING = re.compile(r"^#{2,3}\s*[一二三四五六七八九十]+[、.]")
 SKILL_HOME = Path.home() / ".dsh" / "skills"
@@ -190,21 +190,44 @@ def check_skill(repo, skill_dir):
     else:
         record(name, True, "M3", "frontmatter 六键齐全、顺序正确，last_updated 格式正确")
 
-    # P1 disable-model-invocation
-    if "disable-model-invocation" in values:
-        record(name, False, "P1", f"出现了 disable-model-invocation: {values['disable-model-invocation']}（应整个键省略）")
+    # P1 disable-model-invocation：只在显式调用技能上允许 true；false 等 no-op 值 FAIL
+    invocation = values.get("disable-model-invocation")
+    if invocation is None:
+        record(name, True, "P1", "未声明 disable-model-invocation（模型可调用）")
     else:
-        record(name, True, "P1", "未出现 disable-model-invocation")
+        raw = invocation.strip()
+        unquoted = not raw.startswith(('"', "'"))
+        normalized = raw.strip('"').strip("'").lower()
+        if unquoted and normalized == "true":
+            if f"/{name}" not in body:
+                record(name, False, "P1", "声明仅显式调用，但正文没有 /<name> 入口说明")
+            else:
+                record(name, True, "P1", "声明 disable-model-invocation: true（仅 /<name> 显式调用）")
+        elif normalized in {"false", "no", "off", "0"}:
+            record(name, False, "P1",
+                   f"disable-model-invocation: {raw} 是 no-op，应整个键省略")
+        elif normalized == "true":
+            record(name, False, "P1",
+                   f"disable-model-invocation: {raw} 是字符串，本地 bundle provider 只认布尔 true")
+        else:
+            record(name, False, "P1",
+                   f"disable-model-invocation 取值 {raw!r} 不可移植（bundle provider 只认布尔 true），应写 true")
 
-    # M2 骨架构件
-    if "触发加载检查" not in body:
-        record(name, False, "M2", "缺少触发加载检查块")
+    # M2 骨架构件：模型可调用写触发加载检查块，仅显式调用写契约块（与 P1 取值联动）
+    explicit_only = (
+        invocation is not None
+        and not invocation.strip().startswith(('"', "'"))
+        and invocation.strip().lower() == "true"
+    )
+    block_marker = "显式调用契约" if explicit_only else "触发加载检查"
+    if block_marker not in body:
+        record(name, False, "M2", f"缺少{block_marker}块")
     elif not re.search(r"^定位：", body, re.M):
         record(name, False, "M2", "缺少以「定位：」开头的定位段")
     elif not re.search(r"^##\s+\d+[.、]\s*完成后报告", body, re.M):
         record(name, False, "M2", "缺少「完成后报告」章或未被编号")
     else:
-        record(name, True, "M2", "骨架三要素齐全（加载检查块 / 定位段 / 完成后报告）")
+        record(name, True, "M2", "骨架三要素齐全（触发/契约块 / 定位段 / 完成后报告）")
 
     # M5 version.md
     ver = values.get("version", "").strip().strip('"').strip("'")

@@ -20,7 +20,7 @@
 |---|---|---|
 | 1 | frontmatter | YAML，六键按 M3 的顺序 |
 | 2 | H1 标题 | `# <name>：<一句职责>` |
-| 3 | 触发加载检查块 | H1 之下、正文之前的引用块；句式照 `templates.md`，换成该技能的触发词与最危险的动作 |
+| 3 | 触发加载检查块 / 显式调用契约块 | H1 之下、正文之前的引用块：模型可调用的技能写触发加载检查；带 `disable-model-invocation: true` 的技能改写显式调用契约（块内含「显式调用契约」字样与 `/<name>` 入口）。句式照 `templates.md` |
 | 4 | 定位段 | 以「定位：」开头的普通段落：与谁分工、核心机制一句话、指到 `references/version.md` |
 | 5 | 流程章节 | `## 1.` 起的正文主体，按阶段分章；每步给出判据与停止条件 |
 | 6 | 完成后报告 | 最后一个 H2；列出必须报告的内容，穷尽且可勾选 |
@@ -40,7 +40,7 @@
 - `agent_created: true` —— 本仓库自建技能一律为 `true`。
 - `author: siungolai`
 - `last_updated` 是**最后修订日期**，不是创建日期。
-- 可选扩展只能加在六键之后：`license`、`platforms`、`metadata.*`（宿主专属元数据，如 `metadata.hermes`）。
+- 可选扩展只能加在六键之后：`license`、`platforms`、`metadata.*`（宿主专属元数据，如 `metadata.hermes`）、`disable-model-invocation`（取值受 P1 约束）。
 - **判据**：键顺序逐字一致，无重复键，无未列举的键。
 - **反例**：漏 `agent_created`；把 `version` 写在 `name` 之前；把 `license` 插在 `version` 与 `last_updated` 之间。
 
@@ -153,9 +153,13 @@
 
 ## P —— 禁止
 
-### P1 禁止写 `disable-model-invocation: true`
+### P1 `disable-model-invocation` 只条件允许 `true`
 
-DSH 没有手动调用面板；写了 `true` 会让技能永远加载不了。要让模型可调用就**省略这个键**，也不要写 `false`（那是 no-op，只增加一个需要两边一致的字段）。
+- 只给**确实需要用户显式调用**的技能写 `disable-model-invocation: true`：DSH 会把它从模型技能目录与 `skill` 工具里移除，唯一入口是用户在消息里写 `/<name>`。
+- 不写 `false` / `no` / `0`：那是 no-op，只增加一个两边必须一致的字段（历史上已造成仓库副本与安装副本漂移，见 M11）。
+- 写了 `true` 的技能，正文**不能**再用「收到某类意图就先加载本技能」的触发块——模型根本看不到它；应换成显式调用契约（M2 构件 3 的另一种形态）：入口只有一个、模型不应自行套用、从其他途径被加载时先停下确认。
+- **判据**：值必须是**未加引号的布尔 `true`**（大小写不敏感）——本机 bundle provider 用严格相等判断，`yes` / `on` / `1` / `"true"` 在它那里都不生效；正文须有 `/<name>` 入口说明，块须是显式调用契约（P1 与 M2 分别校验）；`check-skills.py` 的 P1、M2 通过。
+- **理由**：当前安装的 DSH 以 `/name` 手势作为这类技能的唯一入口（`dsh-tool-skill`），`dsh-skill-filesystem` 与本地 bundle provider 都把该键映射为 `modelInvocable: false`。旧版 DSH 没有手动入口，本条因此曾一律禁止；现行机制已支持，继续禁止会让「仅显式调用」的技能无法登记。
 
 ### P2 禁止中文数字章节号与 `§五` 式引用
 
