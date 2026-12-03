@@ -196,8 +196,9 @@ def check_skill(repo, skill_dir):
         record(name, True, "P1", "未声明 disable-model-invocation（模型可调用）")
     else:
         raw = invocation.strip()
+        unquoted = not raw.startswith(('"', "'"))
         normalized = raw.strip('"').strip("'").lower()
-        if raw == "true":
+        if unquoted and normalized == "true":
             if f"/{name}" not in body:
                 record(name, False, "P1", "声明仅显式调用，但正文没有 /<name> 入口说明")
             else:
@@ -212,9 +213,15 @@ def check_skill(repo, skill_dir):
             record(name, False, "P1",
                    f"disable-model-invocation 取值 {raw!r} 不可移植（bundle provider 只认布尔 true），应写 true")
 
-    # M2 骨架构件：触发加载检查块，或显式调用技能的契约块
-    if "触发加载检查" not in body and "显式调用契约" not in body:
-        record(name, False, "M2", "缺少触发加载检查块或显式调用契约块")
+    # M2 骨架构件：模型可调用写触发加载检查块，仅显式调用写契约块（与 P1 取值联动）
+    explicit_only = (
+        invocation is not None
+        and not invocation.strip().startswith(('"', "'"))
+        and invocation.strip().lower() == "true"
+    )
+    block_marker = "显式调用契约" if explicit_only else "触发加载检查"
+    if block_marker not in body:
+        record(name, False, "M2", f"缺少{block_marker}块")
     elif not re.search(r"^定位：", body, re.M):
         record(name, False, "M2", "缺少以「定位：」开头的定位段")
     elif not re.search(r"^##\s+\d+[.、]\s*完成后报告", body, re.M):

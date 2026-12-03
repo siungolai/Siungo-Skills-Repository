@@ -52,7 +52,7 @@ author: siungolai
 
 **注意**：块里不要写具体工具名（如 `skills_list` / `skill_view` / `execute_code`）——本仓库的技能是公开分发的，写死某一宿主工具名，换一个宿主就是死引用。
 
-**显式调用技能（P1）**：frontmatter 写 `disable-model-invocation: true` 后，上面的触发加载检查块要换成**显式调用契约**，块内含这个字样与 `/<name>` 入口（`check-skills.py` 按这两个特征检查）。可照抄：
+**显式调用技能（P1）**：frontmatter 写 `disable-model-invocation: true` 后，上面的触发加载检查块要换成**显式调用契约**，块内含「显式调用契约」字样（M2 校验），正文任意位置有 `/<name>` 入口（P1 校验）。可照抄：
 
 ```markdown
 > ⚠️ **显式调用契约**：本技能带 `disable-model-invocation: true`，不进入模型技能目录，`skill` 工具也加载不到；唯一入口是用户在消息里写 `/<name>`。不要因为看到相关意图就自行套用本流程；若在没有该入口的情况下读到本段，先停下向用户确认。
