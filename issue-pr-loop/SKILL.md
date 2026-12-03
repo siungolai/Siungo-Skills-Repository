@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 # issue-pr-loop：改动只有一个入口，就是 PR
 
-> ⚠️ **显式调用契约**：本技能带 `disable-model-invocation: true`，不进入模型技能目录，`skill` 工具也加载不到；唯一入口是用户在消息里写 `/issue-pr-loop`（或明确点名「用 issue-pr-loop 技能」）。不要因为看到「拆单 / 并行开发 / 评审 / 合并」等意图就自行套用本流程；若你是在没有该入口的情况下读到本段，先停下向用户确认，不要直接开单、直推主干或合并 PR。
+> ⚠️ **显式调用契约**：本技能带 `disable-model-invocation: true`，不进入模型技能目录，`skill` 工具也加载不到；唯一入口是用户在消息里写 `/issue-pr-loop`。不要因为看到「拆单 / 并行开发 / 评审 / 合并」等意图就自行套用本流程；若你是在没有该入口的情况下读到本段，先停下向用户确认，不要直接开单、直推主干或合并 PR。
 
 定位：本技能管**改动的入口、队列与证据**——单子怎么切、活怎么分层派、改动怎么进 PR、门禁在哪跑、评审交给谁、合并怎么排队、状态怎么用标签表达。它不教怎么写技能（`skill-authoring`）、不教怎么改领域模型（上游技能 `domain-modeling`）、也不替用户做技术决策（那是 `grilling`）。核心是一条硬律：**主干只接受 PR，PR 只接受证据**。并行能持续则靠另外三件事——单子能独立、依赖先摸清、合并只排队。PR 契约细则见 [`references/pr-contract.md`](references/pr-contract.md)，流程细则见 [`references/flow.md`](references/flow.md)，台账与门禁守卫见 [`references/ledger-and-gates.md`](references/ledger-and-gates.md)，实测基线与反例见 [`references/case-book.md`](references/case-book.md)，版本历史见 [`references/version.md`](references/version.md)。本技能**只在显式调用后加载**：`/issue-pr-loop` 是唯一入口，模型不应按意图自行套用。跨技能读盘回退：优先 `~/.dsh/skills/<name>/SKILL.md`，不存在时读仓库内的 `<name>/SKILL.md`；两者都没有则报告并转人工确认。
 
@@ -20,7 +20,7 @@ disable-model-invocation: true
 
 ## 1. 何时使用
 
-**调用入口只有一个**：用户显式写 `/issue-pr-loop` 或明确点名本技能。下表是进入之后的路由；模型不得按意图自行进入。
+**调用入口只有一个**：用户显式写 `/issue-pr-loop`。下表是进入之后的路由；模型不得按意图自行进入。
 
 | 情形 | 动作 |
 |---|---|
