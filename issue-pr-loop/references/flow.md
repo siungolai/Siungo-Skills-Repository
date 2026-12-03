@@ -217,10 +217,12 @@ plan 评论之后可以追加**复现结果**评论：贴原始输出，不贴�
    repo=<仓库目录名>                          # 例：Siungo-Skills-Repository
    unit=<单号>-<slug>                         # 例：053-tmp-cleanup
    root="${TMPDIR:-/tmp}/$repo"
+   du -sb "$root" 2>/dev/null                 # 删前记字节数，这是空间主证据
    du -sh "$root"/* 2>/dev/null | sort -h     # 先列：路径 + 大小，逐条确认
    rm -rf -- "$root/$unit"                    # 只删逐条确认过的绝对路径
+   du -sb "$root" 2>/dev/null                 # 删后对比
    rmdir -- "$root" 2>/dev/null || true       # 根空了再删根
-   df -h "${TMPDIR:-/tmp}"                    # 清理前后各跑一次，证明空间确实降了
+   df -h "${TMPDIR:-/tmp}"                    # 旁证；同机其他会话会写盘，可能不降
    ```
 
    根外的旧物料（旧命名、无项目标记）不进通配符：先 `ls -la <tmp>` 逐条看来源与年龄，确认属于本项目且无人使用的才删；**归属不明一律保留**，写进报告让下一个人判断。
