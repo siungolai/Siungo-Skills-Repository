@@ -210,7 +210,7 @@ plan 评论之后可以追加**复现结果**评论：贴原始输出，不贴�
 ### 8.2 三步
 
 1. **归档**：门禁原始输出已经贴进 PR；行为类单把回签要用的复跑物料贴进 issue/PR 或复制到持久路径；确认 PR / issue 里没有「见本地 /tmp/...」这种只存在于临时盘的引用。
-2. **删工作面**：本地分支 `git branch -d <分支名>`（已合并用 `-d`，不要一上来 `-D`）；远程分支 `git push origin --delete <分支名>`（或走平台 API）；worktree `git worktree remove <目录>`，再 `git worktree prune`；最后 `git fetch --prune` 更新跟踪引用。
+2. **删工作面**：远程分支 `git push origin --delete <分支名>`（或走平台 API）；worktree `git worktree remove <目录>`，再 `git worktree prune`；最后 `git fetch --prune` 更新跟踪引用。本地分支默认 `git branch -d <分支名>`——但 **squash 合并后原分支不是主干提交的祖先，`-d` 会拒绝**；确认 PR 已 `merged` 并记下 squash 提交号后，用 `git branch -D <分支名>` 删除，`-D` 只在这个前提下用，不拿它当默认。
 3. **删 tmp 残留**：
 
    ```sh
@@ -240,7 +240,7 @@ plan 评论之后可以追加**复现结果**评论：贴原始输出，不贴�
 - 删除清单：路径 / 大小 / 依据（本轮产生、历史遗留、已归档）；
 - 保留清单：路径 / 理由（待回签、归属不明、他人所有）；
 - 根状态：`<tmp>/<仓库名>` 已删空 / 只剩 N 项待回签；
-- 空间对比：清理前 / 后 `df -h <tmp>` 的实际占用。
+- 空间对比：清理前 / 后 `df -h <tmp>` 的实际占用；同机若有别的会话在写，`df` 可能不降，以 `du -sb <tmp>/<仓库名>` 的前后差为主证据，`df` 作旁证。
 
 ### 8.5 反例
 
