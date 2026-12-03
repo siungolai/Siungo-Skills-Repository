@@ -52,6 +52,8 @@ author: siungolai
 
 **注意**：块里不要写具体工具名（如 `skills_list` / `skill_view` / `execute_code`）——本仓库的技能是公开分发的，写死某一宿主工具名，换一个宿主就是死引用。
 
+**显式调用技能（P1）**：frontmatter 写 `disable-model-invocation: true` 后，上面的触发加载检查块要换成**调用契约**——入口只有用户 `/<name>`、模型不应因某类意图自行加载、从其他途径被加载时先停下确认。骨架其余部分不变。
+
 ---
 
 ## 2. frontmatter 模板
@@ -64,6 +66,7 @@ agent_created: true
 version: 1.0.0
 last_updated: <YYYY-MM-DD>
 author: siungolai
+# disable-model-invocation: true           # 可选：仅「必须用户 /<name> 显式调用」时加（P1）
 license: MIT                              # 可选，只在需要时加
 platforms: [windows, linux, macos]        # 可选，只在技能真的挑平台时加
 metadata:                                 # 可选，宿主专属元数据

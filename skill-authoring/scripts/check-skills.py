@@ -8,7 +8,7 @@
     M1  目录名 = frontmatter name，且只用小写英文与连字符
     M2  骨架构件齐全（触发加载检查块 / 定位段 / 完成后报告章）
     M3  frontmatter 六键齐全、顺序正确、无未列举键；last_updated 非空且为 YYYY-MM-DD
-    P1  frontmatter 不含 disable-model-invocation
+    P1  disable-model-invocation 仅允许 true（显式调用技能），false 等 no-op 值 FAIL
     M5  references/version.md 存在；version 与其表首行一致；last_updated 同日期
     M6  章节编号全阿拉伯且连续；§ 引用可唯一解析；无 §N 式中文数字引用
     M7  正文引用的具体文件路径存在（目录式/省略式引用不检查）；「见 `X` 技能」的 X 存在
@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 FRONTMATTER_KEYS = ["name", "description", "agent_created", "version", "last_updated", "author"]
-OPTIONAL_KEYS = {"license", "platforms", "metadata"}
+OPTIONAL_KEYS = {"license", "platforms", "metadata", "disable-model-invocation"}
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 CN_NUM_HEADING = re.compile(r"^#{2,3}\s*[一二三四五六七八九十]+[、.]")
 SKILL_HOME = Path.home() / ".dsh" / "skills"
@@ -190,11 +190,20 @@ def check_skill(repo, skill_dir):
     else:
         record(name, True, "M3", "frontmatter 六键齐全、顺序正确，last_updated 格式正确")
 
-    # P1 disable-model-invocation
-    if "disable-model-invocation" in values:
-        record(name, False, "P1", f"出现了 disable-model-invocation: {values['disable-model-invocation']}（应整个键省略）")
+    # P1 disable-model-invocation：只在显式调用技能上允许 true；false 等 no-op 值 FAIL
+    invocation = values.get("disable-model-invocation")
+    if invocation is None:
+        record(name, True, "P1", "未声明 disable-model-invocation（模型可调用）")
     else:
-        record(name, True, "P1", "未出现 disable-model-invocation")
+        normalized = invocation.strip().strip('"').strip("'").lower()
+        if normalized in {"true", "yes", "on", "1"}:
+            record(name, True, "P1", "声明 disable-model-invocation: true（仅 /<name> 显式调用）")
+        elif normalized in {"false", "no", "off", "0"}:
+            record(name, False, "P1",
+                   f"disable-model-invocation: {invocation} 是 no-op，应整个键省略")
+        else:
+            record(name, False, "P1",
+                   f"disable-model-invocation 取值 {invocation!r} 无法识别，应为 true")
 
     # M2 骨架构件
     if "触发加载检查" not in body:

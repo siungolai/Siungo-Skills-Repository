@@ -10,7 +10,7 @@
 - [ ] **A1** 在本仓库与 `~/.dsh/skills/` 各搜过一遍，没有职责重叠的技能；有部分重叠时已写出分工依据（M8、P4）
 - [ ] **A2** 目录名与 `name` 逐字相同，只有小写英文与连字符（M1）
 - [ ] **A3** frontmatter 六键齐全、顺序正确，可选扩展都在六键之后（M3）
-- [ ] **A4** 没有 `disable-model-invocation` 这个键（P1）
+- [ ] **A4** 只有「必须用户 `/<name>` 显式调用」的技能才写 `disable-model-invocation: true`，正文已换成显式调用契约；没有写 `false` 等 no-op 值（P1）
 - [ ] **A5** `agent_created: true`、`author: siungolai` 已写（M3）
 - [ ] **A6** `description` 是 `<职责>：<触发情形…>时使用` 句式，删掉触发情形后句子不完整（M4）
 - [ ] **A7** H1 是 `# <name>：<一句职责>`（M2）
