@@ -1,9 +1,10 @@
 # issue-pr-loop 修订记录
 
-> 按时间倒序。版本记录与提交史非一一对应：本表保留 2.1.0 行以记载口径修订，但 `SKILL.md` frontmatter 版本序列为 1.0.0 → 2.0.0 → 2.2.0 → 2.3.0 → 2.3.1 → 2.4.0 → 2.5.0 → 2.6.0（从未有 2.1.0），落盘事实以提交为准。
+> 按时间倒序。版本记录与提交史非一一对应：本表保留 2.1.0 行以记载口径修订，但 `SKILL.md` frontmatter 版本序列为 1.0.0 → 2.0.0 → 2.2.0 → 2.3.0 → 2.3.1 → 2.4.0 → 2.5.0 → 2.6.0 → 3.0.0（从未有 2.1.0），落盘事实以提交为准。
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| 3.0.0 | 2026-12-03 | 触发范围收紧（major）：声明 `disable-model-invocation: true`，技能退出模型技能目录与 `skill` 工具，唯一入口为用户写 `/issue-pr-loop`；触发加载检查块改为显式调用契约块；`description`、§1 调用入口、§1 前定位段与 `CONTEXT.md` 术语同步；依赖 `skill-authoring` 1.2.0 的 P1 条件允许（#56）。流程、硬律、门禁与安全边界不变。 |
 | 2.6.0 | 2026-12-03 | 收尾清理从 branch/worktree 扩到 tmp 盘（tmpfs / 内存盘）：定义临时工件根 `${TMPDIR:-/tmp}/<仓库名>/<单号>-<slug>/`，收尾按根定点删、根外旧物料逐条确认；§3 第 10 阶段判据与 §15 第 7 项新增 tmp 残留清单、保留理由与空间对比；§14 新增第 9 条「禁止通配符批量删」；重写 `flow.md` §8（含 squash 合并后本地分支用 `-D` 的前提，`-d` 会拒绝）并补 §4 落点约定与 §1 形态图；`case-book.md` 新增第 5 条反例；同步 CONTEXT 术语、`pr-contract.md` 生命周期、CONTRIBUTING 阶段表、README 描述与反例计数。 |
 | 2.5.0 | 2026-12-02 | 阶段顺序更正：先开 worktree/分支再做 plan 并追评 issue，改代码、测试后开 PR；§3 八阶段表扩为十阶段表，显式画出「request change 回路 / 查冲突 / 清理 branch 与 worktree」三步；同步 description、flow.md 形态图与 §3/§7/§8/§9/§10、pr-contract §4 生命周期（新增 conflict-check/cleaned 状态）、CONTRIBUTING、ISSUE_GUIDE、README 与接手六步。 |
 | 2.4.0 | 2026-11-19 | 修复「实现阶段无真并行」：把「多开子代理」软建议升级为硬约束——明确「并行」=同一轮工具调用内并发启动多条执行线，顺序调用 N 次 `subagent` 不算并行；本环境真并发原语为 `workflow.parallel`/`pipeline`；实现线端到端跑到 PR（commit/push/开 PR 不收回主控串行）；同步 SKILL.md §1/§3、flow.md §4、CONTEXT.md、README 与语义门禁口径（REQUIRED 新增「并发原语」「顺序调用不算并行」短语）；同步装配副本。 |
