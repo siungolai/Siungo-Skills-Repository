@@ -4,7 +4,7 @@
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
-| 1.2.0 | 2026-12-03 | P1 从「一律禁止 `disable-model-invocation`」改为条件允许 `true`：当前 DSH 以 `/name` 手势作为显式调用技能的唯一入口，`dsh-skill-filesystem` 与本地 bundle provider 都把该键映射为 `modelInvocable: false`；同步 `standard.md`（M3 可选键 + P1 条文与理由）、`check-skills.py`（可选键与 P1 取值校验，`false` 等 no-op 值仍 FAIL）、`checklist.md` A4、`templates.md`（frontmatter 注释与调用契约说明）、README 技能表。 |
+| 1.2.0 | 2026-12-03 | P1 从「一律禁止 `disable-model-invocation`」改为条件允许 `true`：当前 DSH 以 `/name` 手势作为显式调用技能的唯一入口，`dsh-skill-filesystem` 与本地 bundle provider 都把该键映射为 `modelInvocable: false`；同步 `standard.md`（M3 可选键 + P1 条文与理由）、`check-skills.py`（可选键与 P1 取值校验，`false` 等 no-op 值仍 FAIL）、`checklist.md` A4、`templates.md`（frontmatter 注释与调用契约说明）、README 技能表。评审打回后收紧：P1 只认未加引号的布尔 `true`（`yes`/`on`/`1` 在本地 bundle provider 的严格相等判断下不生效），并校验正文有 `/<name>` 入口；M2 构件 3 接受「触发加载检查块」或「显式调用契约块」，修掉「按新 P1 写必撞 M2」的矛盾。 |
 | 1.1.6 | 2026-12-02 | 修 `check-skills.py` M7 误报：技能存在性不再只查 `~/.dsh/skills/`，改为同时扫描 `DSH_SKILLS_PATHS` 与 profile `link:` 指向的本地 bundle `skills/`，使 dsh-tui（skill-filesystem 已 disabled）下由 bundle 提供的上游技能（如 `code-review`）不再被误判为不存在；`skills-structure` 门禁恢复全绿。 |
 | 1.1.5 | 2026-11-19 | 去冗余：standard.md「check-skills.py 第 4、5、6 项」失效引用改为「运行无 FAIL」；checklist 删能力边界第三次复述；SKILL.md 职责清单压成指针。 |
 
