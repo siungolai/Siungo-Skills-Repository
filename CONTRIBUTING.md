@@ -27,7 +27,7 @@
 | 门禁 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
 | 评审（必要时 request change） | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
 | 查冲突 → squash 合并 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
-| 清理 branch/worktree → 回签关单 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
+| 清理 branch/worktree/tmp 残留 → 回签关单 | 产出物与判据见 `issue-pr-loop/SKILL.md` §3 全流程表 |
 
 拆分与分层：开单拆分信号见 `ISSUE_GUIDE.md`；依赖分层见 `issue-pr-loop/references/flow.md` 的「分层规则」一节；同文件永不同层。
 
