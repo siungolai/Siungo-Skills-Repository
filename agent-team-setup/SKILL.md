@@ -18,7 +18,7 @@ author: siungolai
 | 情形 | 动作 |
 |---|---|
 | 「组个队做 X」「用团队开发这个功能」「帮我配一个开发团队」 | 走 §2 起的新组建流程 |
-| 需求是网页/前端/后端/全栈开发 | 用 `web` 预设：席位表、prompt 骨架、契约版式与验证命令探测顺序见 [`references/presets/web.md`](references/presets/web.md) |
+| 需求是网页/前端/后端/全栈开发 | 用 `web` 预设：席位表、prompt 骨架、契约版式与验证命令探测顺序见 [`references/presets/web.md`](references/presets/web.md)；只读提取现有网页项目的一致性与差异时另见 [`references/presets/web-frontend-extract.md`](references/presets/web-frontend-extract.md) |
 | 团队已在场，要加/减席位、改任务、看进度 | 走 §7 停滞与生命周期 |
 | 用户要审查、提交或上线 | 分别交给 `code-review`、`commit-report`、`deploy-report`，本技能不接管 |
 | 改动只有一个文件、一个 bug、一段文案，或非开发任务（写文档、查资料） | 不组建团队，说明理由后按常规流程做 |
